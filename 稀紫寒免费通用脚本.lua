@@ -5,7 +5,7 @@ local WhitelistUsers = {
     ["4hggeryUSSB"] = true,
     ["tggyggggih"] = true,
     ["xjrjej6"] = true,
-    [""] = true,
+    ["xjrjej7"] = true,
     [""] = true,
     [""] = true,
     [""] = true,
@@ -349,6 +349,126 @@ btnCancel.Parent = btnFrame
 BindClickSound(btnCancel)
 frame.Parent = screenGui
 pcall(function() BindTree(screenGui) end)
+-- ========== 外置进度条加载框（点 yes 后弹出，独立于白名单窗口） ==========
+local function ShowLoadBar()
+    local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+    if not pg then return end
+    local g = Instance.new("ScreenGui")
+    g.Name = "XzhLoadBar"
+    g.ResetOnSpawn = false
+    g.IgnoreGuiInset = true
+    g.DisplayOrder = 10
+    g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    g.Parent = pg
+
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(0, 380, 0, 132)
+    panel.Position = UDim2.new(0.5, 0, 0.5, 0)
+    panel.AnchorPoint = Vector2.new(0.5, 0.5)
+    panel.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
+    panel.BorderSizePixel = 0
+    panel.Parent = g
+    local c1 = Instance.new("UICorner")
+    c1.CornerRadius = UDim.new(0, 14)
+    c1.Parent = panel
+    local st = Instance.new("UIStroke")
+    st.Color = Color3.fromRGB(90, 200, 255)
+    st.Thickness = 1.6
+    st.Transparency = 0.25
+    st.Parent = panel
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -32, 0, 30)
+    title.Position = UDim2.new(0, 16, 0, 16)
+    title.BackgroundTransparency = 1
+    title.Text = "正在加载 xzh 通用脚本"
+    title.TextColor3 = Color3.fromRGB(235, 242, 255)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 18
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = panel
+
+    local pct = Instance.new("TextLabel")
+    pct.Size = UDim2.new(0, 80, 0, 30)
+    pct.Position = UDim2.new(1, -96, 0, 16)
+    pct.BackgroundTransparency = 1
+    pct.Text = "0%"
+    pct.TextColor3 = Color3.fromRGB(90, 200, 255)
+    pct.Font = Enum.Font.GothamBold
+    pct.TextSize = 18
+    pct.TextXAlignment = Enum.TextXAlignment.Right
+    pct.Parent = panel
+
+    local track = Instance.new("Frame")
+    track.Size = UDim2.new(1, -32, 0, 18)
+    track.Position = UDim2.new(0, 16, 0, 58)
+    track.BackgroundColor3 = Color3.fromRGB(48, 52, 62)
+    track.BorderSizePixel = 0
+    track.Parent = panel
+    local c2 = Instance.new("UICorner")
+    c2.CornerRadius = UDim.new(0, 9)
+    c2.Parent = track
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new(0, 0, 1, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(60, 190, 255)
+    fill.BorderSizePixel = 0
+    fill.Parent = track
+    local c3 = Instance.new("UICorner")
+    c3.CornerRadius = UDim.new(0, 9)
+    c3.Parent = fill
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new(Color3.fromRGB(60, 190, 255), Color3.fromRGB(120, 255, 200))
+    grad.Parent = fill
+
+    local tip = Instance.new("TextLabel")
+    tip.Size = UDim2.new(1, -32, 0, 24)
+    tip.Position = UDim2.new(0, 16, 0, 88)
+    tip.BackgroundTransparency = 1
+    tip.Text = "初始化 WindUI..."
+    tip.TextColor3 = Color3.fromRGB(150, 160, 175)
+    tip.Font = Enum.Font.Gotham
+    tip.TextSize = 14
+    tip.TextXAlignment = Enum.TextXAlignment.Left
+    tip.Parent = panel
+
+    task.spawn(function()
+        local tips = { "初始化 WindUI...", "拉取界面源码...", "注入功能模块...", "挂载样式与天气...", "即将完成..." }
+        local p = 0
+        while p < 100 do
+            p = p + math.random(3, 9)
+            if p > 100 then p = 100 end
+            local ok = pcall(function()
+                fill.Size = UDim2.new(p / 100, 0, 1, 0)
+                pct.Text = tostring(p) .. "%"
+                local idx = math.clamp(math.floor(p / 20) + 1, 1, #tips)
+                tip.Text = tips[idx]
+            end)
+            if not ok then break end
+            task.wait(0.07)
+        end
+        pcall(function()
+            fill.Size = UDim2.new(1, 0, 1, 0)
+            pct.Text = "100%"
+            tip.Text = "加载完成"
+        end)
+        task.wait(0.35)
+        for i = 1, 10 do
+            pcall(function()
+                panel.BackgroundTransparency = i / 10
+                track.BackgroundTransparency = i / 10
+                fill.BackgroundTransparency = i / 10
+                title.TextTransparency = i / 10
+                pct.TextTransparency = i / 10
+                tip.TextTransparency = i / 10
+                st.Transparency = 0.25 + i / 13
+            end)
+            task.wait(0.04)
+        end
+        pcall(function() g:Destroy() end)
+    end)
+end
+
 btnRun.MouseButton1Click:Connect(function()
     local StarterGui = game:GetService("StarterGui")
     pcall(function()
@@ -360,6 +480,7 @@ btnRun.MouseButton1Click:Connect(function()
         })
     end)
     screenGui:Destroy()
+    pcall(ShowLoadBar)
     startMain = true
 end)
 btnCancel.MouseButton1Click:Connect(function()
@@ -470,6 +591,7 @@ MoveTab = Window:Tab({Title = "功能", Icon = "zap"})
 local SecondaryTab = Window:Tab({Title = "传送透视", Icon = "map-pin"})
 local AutoTab = Window:Tab({Title = "自动", Icon = "settings-2"})
 local OtherTab = Window:Tab({Title = "其他", Icon = "settings"})
+local LookTab = Window:Tab({Title = "样式", Icon = "image"})
 
 OtherTab:Button({
     Title = "重置人物",
@@ -1095,30 +1217,6 @@ OtherTab:Toggle({
     end
 })
 
-OtherTab:Button({
-    Title = "打开 XT 翻译",
-    Callback = function()
-        local code = nil
-        pcall(function()
-            code = game:HttpGet("https://aka.doubaocdn.com/s/uLo0rQfVi2")
-        end)
-        if type(code) ~= "string" or #code < 100 then
-            NotifyReason("XT 翻译加载失败：下载失败")
-            return
-        end
-        local fn = nil
-        pcall(function()
-            fn = loadstring(code)
-        end)
-        if not fn then
-            NotifyReason("XT 翻译加载失败：代码编译失败")
-            return
-        end
-        NotifySuccess("XT 翻译已打开")
-        task.spawn(fn)
-    end
-})
-
 --===== 帧率与卡退风险检测 =====
 PerfOn = false
 PerfGui = nil
@@ -1498,7 +1596,7 @@ local function CreateRow(plr, friendSet, order)
         selectedPlayerObj = plr
         selectedBtn = btn
         btn.BackgroundColor3 = Color3.new(0.18,0.58,0.32)
-        listBtn.Text = "已选中："..GetNameOf(plr)
+        pcall(function() listBtn.Value = GetNameOf(plr) .. "  (" .. plr.Name .. ")" end)
         print("✅ 已选中玩家："..GetNameOf(plr))
     end)
     rowsByUid[plr.UserId] = { plr = plr, btn = btn }
@@ -1626,18 +1724,49 @@ task.spawn(function()
     end
 end)
 
-listBtn = SecondaryTab:Button({Title = "选择玩家 ▼", Callback=function()
-    listOpen = not listOpen
-    listFrame.Visible = listOpen
-    if listOpen then
-        listFrame.Size = UDim2.new(1,0,1,0)
-        listFrame.Position = UDim2.new(0,0,0,0)
-        pcall(RefreshList)
-        print("✅ 玩家列表已展开")
-    else
-        print("✅ 玩家列表已收起")
+local playerLabelMap = {}
+local lastPlayerLabels = ""
+
+local function buildPlayerLabels()
+    local players = {}
+    for _, p in ipairs(game.Players:GetPlayers()) do
+        if p ~= LocalPlayer then table.insert(players, p) end
     end
-end})
+    table.sort(players, function(a,b) return a.Name:lower() < b.Name:lower() end)
+    playerLabelMap = {}
+    local labels = {}
+    for _, p in ipairs(players) do
+        local lb = GetNameOf(p) .. "  (" .. p.Name .. ")"
+        table.insert(labels, lb)
+        playerLabelMap[lb] = p
+    end
+    return labels
+end
+
+listBtn = SecondaryTab:Dropdown({
+    Title = "选择玩家",
+    Values = buildPlayerLabels(),
+    Callback = function(v)
+        local p = playerLabelMap[v]
+        if p then
+            selectedPlayerObj = p
+            print("✅ 已选中玩家："..GetNameOf(p))
+        end
+    end
+})
+
+task.spawn(function()
+    while task.wait(1) do
+        pcall(function()
+            local labels = buildPlayerLabels()
+            local key = table.concat(labels, "|")
+            if key ~= lastPlayerLabels then
+                lastPlayerLabels = key
+                listBtn:Refresh(labels)
+            end
+        end)
+    end
+end)
 
 local windUiRoot = Window.UIElements.Main
 listFrame = Instance.new("Frame")
@@ -1724,7 +1853,7 @@ SecondaryTab:Button({
             if not selectedPlayerObj:IsDescendantOf(game) then
                 NotifyReason("选中的玩家已经离开服务器")
                 selectedPlayerObj=nil
-                listBtn.Text="选择玩家 ▼"
+                pcall(function() listBtn.Value = nil end)
                 return
             end
             local uid = selectedPlayerObj.UserId
@@ -1772,7 +1901,7 @@ SecondaryTab:Button({
             if not selectedPlayerObj:IsDescendantOf(game) then
                 NotifyReason("选中的玩家已经离开服务器")
                 selectedPlayerObj = nil
-                listBtn.Text="选择玩家 ▼"
+                pcall(function() listBtn.Value = nil end)
                 return
             end
             local myChar = LocalPlayer.Character
@@ -2836,17 +2965,24 @@ local espColorDropdownFrame
 local espColorDropdownScroll
 local espColorDropdownLayout
 
-local espColorBtn = SecondaryTab:Button({Title = "透视框颜色 ▼", Callback=function()
-    espColorDropdownOpen = not espColorDropdownOpen
-    espColorDropdownFrame.Visible = espColorDropdownOpen
-    if espColorDropdownOpen then
-        espColorDropdownFrame.Size = UDim2.new(1,0,1,0)
-        espColorDropdownFrame.Position = UDim2.new(0,0,0,0)
-        print("✅ 颜色选择列表已展开")
-    else
-        print("✅ 颜色选择列表已收起")
+local espColorBtn = SecondaryTab:Dropdown({
+    Title = "透视框颜色",
+    Values = espColorNames,
+    Value = espSelectedColor,
+    Callback = function(cName)
+        if not cName then return end
+        espSelectedColor = cName
+        StopRainbow()
+        if cName == "彩虹流动" then
+            espCurrentColor = Color3.fromHSV(rainbowHue, 1, 1)
+            if espPlayersOn then StartRainbow() end
+        else
+            espCurrentColor = espColorPresets[cName]
+        end
+        RefreshAllEspColors()
+        print("✅ 透视框颜色已切换为："..cName)
     end
-end})
+})
 
 espColorDropdownFrame = Instance.new("Frame")
 espColorDropdownFrame.Size = UDim2.new(0,280,0,260)
@@ -2918,7 +3054,7 @@ for i, cName in ipairs(espColorNames) do
         else
             espCurrentColor = espColorPresets[cName]
         end
-        espColorBtn.Title = "透视框颜色 ▼ ("..cName..")"
+        pcall(function() espColorBtn.Value = cName end)
         RefreshAllEspColors()
         print("✅ 透视框颜色已切换为："..cName)
     end)
@@ -6991,3 +7127,671 @@ task.spawn(function()
         end
     end)
 end)
+
+--========== 样式：窗口内天气（多种天气） ==========
+task.spawn(function()
+    local RunService = game:GetService("RunService")
+
+    RainOn = false
+    RainSpeed = 300
+    WeatherKind = "雨"
+    RainBox = nil
+    RainDrops = {}
+    RainFlash = nil
+    RainTint = nil
+    RainTintBase = 0.88
+    RainTimer = 0
+    RainNext = 5
+    RainW = nil
+    RainH = nil
+
+    local TINT = {
+        ["雨"]     = { Color3.fromRGB(150, 190, 245), 0.88 },
+        ["雪"]     = { Color3.fromRGB(225, 240, 255), 0.90 },
+        ["雷雨"]   = { Color3.fromRGB(120, 132, 155), 0.86 },
+        ["沙尘暴"] = { Color3.fromRGB(196, 150, 88), 0.72 },
+        ["冰雹"]   = { Color3.fromRGB(205, 225, 245), 0.86 },
+        ["大雾"]   = { Color3.fromRGB(200, 205, 210), 0.78 },
+        ["落叶"]   = { Color3.fromRGB(210, 160, 90), 0.88 },
+    }
+
+    local function findScreen()
+        local list = {}
+        table.insert(list, LocalPlayer:FindFirstChildOfClass("PlayerGui"))
+        pcall(function() if gethui then table.insert(list, gethui()) end end)
+        pcall(function() table.insert(list, game:GetService("CoreGui")) end)
+        for _, r in ipairs(list) do
+            if r then
+                local ok, res = pcall(function()
+                    for _, d in ipairs(r:GetDescendants()) do
+                        if d:IsA("ScreenGui") and d.Name == "WindUI" then return d end
+                    end
+                end)
+                if ok and res then return res end
+            end
+        end
+        local bestGui, bestArea = nil, 0
+        for _, r in ipairs(list) do
+            if r then
+                pcall(function()
+                    for _, g in ipairs(r:GetChildren()) do
+                        if g:IsA("ScreenGui") then
+                            local a = 0
+                            for _, d in ipairs(g:GetDescendants()) do
+                                if d:IsA("GuiObject") and d.Visible then
+                                    local sz = d.AbsoluteSize
+                                    a = math.max(a, sz.X * sz.Y)
+                                end
+                            end
+                            if a > bestArea then bestGui, bestArea = g, a end
+                        end
+                    end
+                end)
+            end
+        end
+        return bestGui
+    end
+
+    -- 窗口本体 = 屏内面积最大、但不是全屏遮罩的那个可见控件（通常就是窗口底板）
+    local function findRoot(gui)
+        local screenArea = 1
+        pcall(function()
+            local vs = game:GetService("GuiService"):GetScreenResolution()
+            screenArea = vs.X * vs.Y
+        end)
+        local best, bestArea = nil, 0
+        for _, d in ipairs(gui:GetDescendants()) do
+            if d:IsA("GuiObject") and d.Visible and d.Name ~= "XzhUiWeather" then
+                local sz = d.AbsoluteSize
+                local a = sz.X * sz.Y
+                if a > bestArea and a < screenArea * 0.62 and sz.X > 200 and sz.Y > 200 then
+                    best, bestArea = d, a
+                end
+            end
+        end
+        return best
+    end
+
+    local function clearWeather()
+        for _, d in ipairs(RainDrops) do pcall(function() d.f:Destroy() end) end
+        RainDrops = {}
+        if RainFlash then pcall(function() RainFlash:Destroy() end) end
+        RainFlash = nil
+        if RainTint then pcall(function() RainTint:Destroy() end) end
+        RainTint = nil
+        if RainBox then pcall(function() RainBox:Destroy() end) end
+        RainBox = nil
+    end
+
+    local function addDrop(box, data, size, color, trans, round)
+        local f = Instance.new("Frame")
+        f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.Size = size
+        f.BackgroundColor3 = color
+        f.BackgroundTransparency = trans
+        f.BorderSizePixel = 0
+        f.ZIndex = 2
+        f.Parent = box
+        if round then
+            local c = Instance.new("UICorner")
+            c.CornerRadius = UDim.new(round, 0)
+            c.Parent = f
+        end
+        data.f = f
+        table.insert(RainDrops, data)
+        return f
+    end
+
+    local function build()
+        clearWeather()
+        local gui = findScreen()
+        if not gui then warn("[样式] 没找到 UI") return end
+        local root = findRoot(gui)
+        if not root then warn("[样式] 没找到窗口") return end
+
+        local box = Instance.new("Frame")
+        box.Name = "XzhUiWeather"
+        box.Size = UDim2.new(1, 0, 1, 0)
+        box.Position = UDim2.new(0, 0, 0, 0)
+        box.BackgroundTransparency = 1
+        box.ClipsDescendants = true
+        box.ZIndex = 60
+        box.Active = false
+        box.Parent = root
+        RainBox = box
+
+        local w, h = 400, 300
+        local ok, sz = pcall(function() return box.AbsoluteSize end)
+        if ok and sz then w, h = sz.X, sz.Y end
+        print(("[样式] 天气 %s 铺满 %s  %dx%d"):format(WeatherKind, root.Name, w, h))
+
+        local cfg = TINT[WeatherKind] or TINT["雨"]
+        RainTintBase = cfg[2]
+
+        local tint = Instance.new("Frame")
+        tint.Name = "Tint"
+        tint.Size = UDim2.new(1, 0, 1, 0)
+        tint.Position = UDim2.new(0, 0, 0, 0)
+        tint.BackgroundColor3 = cfg[1]
+        tint.BackgroundTransparency = cfg[2]
+        tint.BorderSizePixel = 0
+        tint.ZIndex = 1
+        tint.Parent = box
+        RainTint = tint
+
+        if WeatherKind == "雨" or WeatherKind == "雷雨" then
+            for i = 1, 80 do
+                addDrop(box, {
+                    kind = "rain",
+                    x = math.random() * w,
+                    y = math.random() * h,
+                    sp = 220 + math.random() * 200,
+                }, UDim2.new(0, 1, 0, 13), Color3.fromRGB(170, 205, 255), 0.3).Rotation = 12
+            end
+        elseif WeatherKind == "雪" then
+            for i = 1, 80 do
+                addDrop(box, {
+                    kind = "snow",
+                    x = math.random() * w,
+                    y = math.random() * h,
+                    sp = 60 + math.random() * 50,
+                    phase = math.random() * math.pi * 2,
+                    swing = 2 + math.random() * 3,
+                }, UDim2.new(0, 6, 0, 6), Color3.fromRGB(255, 255, 255), 0.05, 1)
+            end
+        elseif WeatherKind == "冰雹" then
+            for i = 1, 45 do
+                addDrop(box, {
+                    kind = "hail",
+                    x = math.random() * w,
+                    y = math.random() * h,
+                    sp = 500 + math.random() * 350,
+                    phase = math.random() * math.pi * 2,
+                }, UDim2.new(0, 7, 0, 7), Color3.fromRGB(225, 240, 255), 0.1, 0.35).Rotation = 20
+            end
+        elseif WeatherKind == "沙尘暴" then
+            for i = 1, 90 do
+                addDrop(box, {
+                    kind = "sand",
+                    x = math.random() * w,
+                    y = math.random() * h,
+                    sp = 300 + math.random() * 400,
+                }, UDim2.new(0, 10 + math.random(0, 8), 0, 1), Color3.fromRGB(226, 190, 130), 0.4)
+            end
+        elseif WeatherKind == "大雾" then
+            for i = 1, 7 do
+                addDrop(box, {
+                    kind = "fog",
+                    x = math.random() * w,
+                    y = math.random() * h,
+                    sp = 12 + math.random() * 18,
+                    ww = 160 + math.random() * 160,
+                    hh = 70 + math.random() * 60,
+                }, UDim2.new(0, 0, 0, 0), Color3.fromRGB(235, 238, 242), 0.72, 1)
+            end
+            for _, d in ipairs(RainDrops) do
+                d.f.Size = UDim2.new(0, d.ww, 0, d.hh)
+            end
+        elseif WeatherKind == "落叶" then
+            for i = 1, 30 do
+                addDrop(box, {
+                    kind = "leaf",
+                    x = math.random() * w,
+                    y = math.random() * h,
+                    sp = 70 + math.random() * 70,
+                    phase = math.random() * math.pi * 2,
+                    swing = 2 + math.random() * 2,
+                }, UDim2.new(0, 11, 0, 7), Color3.fromRGB(226, 150, 70), 0.15, 0.3)
+            end
+        end
+
+        if WeatherKind == "雷雨" then
+            local fl = Instance.new("Frame")
+            fl.Size = UDim2.new(1, 0, 1, 0)
+            fl.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            fl.BackgroundTransparency = 1
+            fl.BorderSizePixel = 0
+            fl.ZIndex = 3
+            fl.Parent = box
+            RainFlash = fl
+            RainTimer = 0
+            RainNext = 5 + math.random() * 5
+        end
+    end
+
+    RunService.RenderStepped:Connect(function(dt)
+        if not RainOn then return end
+        if not RainBox or not RainBox.Parent then
+            pcall(build)
+            return
+        end
+
+        local ok, sz = pcall(function() return RainBox.AbsoluteSize end)
+        local w = ok and sz.X or 400
+        local h = ok and sz.Y or 300
+        if RainW == nil then RainW, RainH = w, h end
+        if math.abs(w - RainW) > 30 or math.abs(h - RainH) > 30 then
+            RainW, RainH = w, h
+            for _, d in ipairs(RainDrops) do
+                d.x = math.random() * math.max(w, 1)
+                d.y = math.random() * math.max(h, 1)
+            end
+        end
+        local mul = RainSpeed / 300
+        local t = os.clock()
+
+        for _, d in ipairs(RainDrops) do
+            if d.kind == "sand" then
+                d.x = d.x + d.sp * mul * dt
+                if d.x > w + 20 then d.x = -20; d.y = math.random() * h end
+                d.f.Position = UDim2.new(0, d.x, 0, d.y + math.sin(t * 3 + d.x * 0.05) * 6)
+
+            elseif d.kind == "fog" then
+                d.x = d.x + d.sp * dt
+                if d.x > w + d.ww then d.x = -d.ww; d.y = math.random() * h end
+                d.f.Position = UDim2.new(0, d.x, 0, d.y + math.sin(t * 0.5 + d.y) * 8)
+
+            elseif d.kind == "hail" then
+                d.y = d.y + d.sp * mul * dt
+                if d.y > h + 10 then d.y = -10; d.x = math.random() * w end
+                d.f.Position = UDim2.new(0, d.x + math.sin(t * 6 + d.phase) * 5, 0, d.y)
+
+            elseif d.kind == "leaf" then
+                d.y = d.y + d.sp * mul * dt
+                if d.y > h + 12 then d.y = -12; d.x = math.random() * w end
+                d.f.Position = UDim2.new(0, d.x + math.sin(t * 1.6 + d.phase) * d.swing * 12, 0, d.y)
+                d.f.Rotation = math.sin(t * 1.6 + d.phase) * 40
+
+            else
+                d.y = d.y + d.sp * mul * dt
+                if d.y > h + 13 then d.y = -13; d.x = math.random() * math.max(w, 1) end
+                if d.kind == "snow" then
+                    d.f.Position = UDim2.new(0, d.x + math.sin(t * 2 + d.phase) * d.swing * 8, 0, d.y)
+                else
+                    d.f.Position = UDim2.new(0, d.x, 0, d.y)
+                end
+            end
+        end
+
+        if RainTint then
+            pcall(function()
+                RainTint.BackgroundTransparency = RainTintBase + math.sin(t * 4) * 0.04
+            end)
+        end
+
+        if WeatherKind == "雷雨" and RainFlash and RainFlash.Parent then
+            RainTimer = RainTimer + dt
+            if RainTimer >= RainNext then
+                RainTimer = 0
+                RainNext = 5 + math.random() * 7
+                task.spawn(function()
+                    for i = 1, 3 do
+                        pcall(function() RainFlash.BackgroundTransparency = 0.25 end)
+                        task.wait(0.04)
+                        pcall(function() RainFlash.BackgroundTransparency = 1 end)
+                        task.wait(0.06)
+                    end
+                end)
+            end
+        end
+    end)
+end)
+
+--========== 样式页控件 ==========
+LookTab:Toggle({
+    Title = "界面天气",
+    Desc = "在窗口内部持续下雨/下雪，铺满整个 UI",
+    Default = false,
+    Value = false,
+    Callback = function(state)
+        RainOn = state
+        if not state then
+            for _, d in ipairs(RainDrops) do
+                pcall(function() d.f:Destroy() end)
+            end
+            RainDrops = {}
+            if RainFlash then pcall(function() RainFlash:Destroy() end) end
+            RainFlash = nil
+            if RainTint then pcall(function() RainTint:Destroy() end) end
+            RainTint = nil
+            if RainBox then pcall(function() RainBox:Destroy() end) end
+            RainBox = nil
+        end
+    end
+})
+
+LookTab:Dropdown({
+    Title = "天气类型",
+    Values = { "下雨", "下雪", "雷雨", "沙尘暴", "冰雹", "大雾", "落叶" },
+    Default = "下雨",
+    Callback = function(v)
+        local map = {
+            ["下雨"] = "雨", ["下雪"] = "雪", ["雷雨"] = "雷雨", ["沙尘暴"] = "沙尘暴",
+            ["冰雹"] = "冰雹", ["大雾"] = "大雾", ["落叶"] = "落叶",
+        }
+        WeatherKind = map[v] or "雨"
+        if RainBox then pcall(function() RainBox:Destroy() end) end
+        RainBox = nil
+        RainDrops = {}
+        RainFlash = nil
+        RainTint = nil
+    end
+})
+
+LookTab:Dropdown({
+    Title = "雨量强度",
+    Values = { "小雨", "中雨", "大雨" },
+    Default = "中雨",
+    Callback = function(v)
+        if v == "小雨" then RainSpeed = 180
+        elseif v == "大雨" then RainSpeed = 520
+        else RainSpeed = 300 end
+    end
+})
+
+--========== 玩家页：拖尾 + 动画包 ==========
+;(function()
+    PlayerTab = Window:Tab({ Title = "玩家", Icon = "user" }) or PlayerTab
+
+    local Colors = {
+        ["白色"] = Color3.fromRGB(255, 255, 255),
+        ["青色"] = Color3.fromRGB(70, 240, 255),
+        ["紫色"] = Color3.fromRGB(190, 110, 255),
+        ["粉色"] = Color3.fromRGB(255, 110, 215),
+        ["金色"] = Color3.fromRGB(255, 215, 90),
+        ["红色"] = Color3.fromRGB(255, 80, 80),
+    }
+
+    local function rainbowSeq(off)
+        local kps = {}
+        local n = 7
+        for i = 0, n - 1 do
+            local h = (off + i / n) % 1
+            kps[#kps + 1] = ColorSequenceKeypoint.new(i / (n - 1), Color3.fromHSV(h, 1, 1))
+        end
+        return ColorSequence.new(kps)
+    end
+
+    TrailOn = false
+    TrailColor = "白色"
+    TrailParts = {}
+
+    local function killTrail()
+        for _, o in ipairs(TrailParts) do pcall(function() o:Destroy() end) end
+        TrailParts = {}
+    end
+
+    local function buildTrail()
+        killTrail()
+        local ch = LocalPlayer.Character
+        local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+        if not hum then return false, "没有角色" end
+
+        local p1 = ch:FindFirstChild("LeftHand") or ch:FindFirstChild("Left Arm") or ch:FindFirstChild("LeftArm")
+        local p2 = ch:FindFirstChild("RightHand") or ch:FindFirstChild("Right Arm") or ch:FindFirstChild("RightArm")
+        local base = ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso") or ch:FindFirstChild("HumanoidRootPart")
+
+        local a1, a2
+        if p1 and p2 then
+            a1 = Instance.new("Attachment"); a1.Name = "XzhTrailA"
+            a1.Position = Vector3.new(0, 0, 0); a1.Parent = p1
+            a2 = Instance.new("Attachment"); a2.Name = "XzhTrailB"
+            a2.Position = Vector3.new(0, 0, 0); a2.Parent = p2
+        elseif base then
+            a1 = Instance.new("Attachment"); a1.Name = "XzhTrailA"
+            a1.Position = Vector3.new(0.85, 0, 0); a1.Parent = base
+            a2 = Instance.new("Attachment"); a2.Name = "XzhTrailB"
+            a2.Position = Vector3.new(-0.85, 0, 0); a2.Parent = base
+        else
+            return false, "找不到身体部件"
+        end
+
+        local t = Instance.new("Trail")
+        t.Attachment0 = a1
+        t.Attachment1 = a2
+        t.Lifetime = 0.8
+        t.MinLength = 0.35
+        t.FaceCamera = true
+        t.LightEmission = 0.7
+        if TrailColor == "彩色" then
+            t.Color = rainbowSeq(0)
+        else
+            t.Color = ColorSequence.new(Colors[TrailColor] or Colors["白色"])
+        end
+        t.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0),
+            NumberSequenceKeypoint.new(0.6, 0.25),
+            NumberSequenceKeypoint.new(1, 1),
+        })
+        t.WidthScale = NumberSequence.new(1)
+        local box = Instance.new("Folder"); box.Name = "XzhTrailHolder"; box.Parent = ch
+        t.Parent = box
+        TrailParts = { a1, a2, t, box }
+        print("[Xzh] 拖尾已创建")
+        return true
+    end
+
+    PlayerTab:Toggle({
+        Title = "人物拖尾",
+        Desc = "双手之间拉出光带",
+        Default = false,
+        Value = false,
+        Callback = function(state)
+            TrailOn = state
+            if state then
+                local ok, err = buildTrail()
+                print("[Xzh] 拖尾开启", ok, err)
+            else
+                killTrail()
+                print("[Xzh] 拖尾关闭")
+            end
+        end
+    })
+
+    PlayerTab:Dropdown({
+        Title = "拖尾颜色",
+        Values = { "白色", "青色", "紫色", "粉色", "金色", "红色", "彩色" },
+        Value = "白色",
+        Callback = function(v)
+            if not v then return end
+            TrailColor = v
+            if TrailOn then buildTrail() end
+        end
+    })
+
+    TrailHue = 0
+    task.spawn(function()
+        while task.wait(0.06) do
+            if TrailOn and TrailColor == "彩色" then
+                local t = TrailParts[3]
+                if t and t.Parent then
+                    TrailHue = (TrailHue + 0.012) % 1
+                    pcall(function() t.Color = rainbowSeq(TrailHue) end)
+                end
+            end
+        end
+    end)
+
+    task.spawn(function()
+        while task.wait(0.5) do
+            if TrailOn then
+                local ch = LocalPlayer.Character
+                local box = ch and ch:FindFirstChild("XzhTrailHolder")
+                if ch and not box then pcall(buildTrail) end
+            end
+        end
+    end)
+
+    --===== 动画包 =====
+    local Packs = {
+        ["僵尸（新版）"] = { idle = "10921344533", walk = "10921355261", run = "616163682",
+            jump = "10921351278", fall = "10921350320", swim = "10921352344", climb = "10921343576" },
+        ["僵尸（经典）"] = { idle = "616158929", idle2 = "616160636", walk = "616168032", run = "616163682",
+            jump = "616161997", fall = "616157476", swim = "616165109", swimidle = "616166655", climb = "616156119" },
+        ["悬浮"] = { idle = "616006778", idle2 = "616008087", walk = "616013216", run = "616010382",
+            jump = "616008936", fall = "616005863", swim = "616011509", swimidle = "616012453", climb = "616003713" },
+        ["忍者"] = { idle = "656117400", idle2 = "656118341", walk = "656121766", run = "656118852",
+            jump = "656117878", fall = "656115606", swim = "656119721", swimidle = "656121397", climb = "656114359" },
+        ["骑士"] = { idle = "657595757", idle2 = "657568135", walk = "657552124", run = "657564596",
+            jump = "658409194", fall = "657600338", swim = "657560551", swimidle = "657557095", climb = "658360781" },
+        ["法师"] = { idle = "707742142", idle2 = "707855907", walk = "707897309", run = "707861613",
+            jump = "707853694", fall = "707829716", swim = "707876443", swimidle = "707894699", climb = "707826056" },
+        ["机器人"] = { idle = "616088211", idle2 = "616089559", walk = "616095330", run = "616091570",
+            jump = "616090535", fall = "616087089", swim = "616092998", swimidle = "616094091", climb = "616086039" },
+        ["吸血鬼"] = { idle = "1083445855", idle2 = "1083450166", walk = "1083473930", run = "1083462077",
+            jump = "1083455352", fall = "1083443587", swim = "1083464683", swimidle = "1083467779", climb = "1083439238" },
+        ["狼人"] = { idle = "1083195517", idle2 = "1083214717", walk = "1083178339", run = "1083216690",
+            jump = "1083218792", fall = "1083189019", swim = "1083222527", swimidle = "1083225406", climb = "1083182000" },
+        ["玩具"] = { idle = "782841498", idle2 = "782845736", walk = "782843345", run = "782842708",
+            jump = "782847020", fall = "782846423", swim = "782844582", swimidle = "782845186", climb = "782843869" },
+        ["风格"] = { idle = "616136790", idle2 = "616138447", walk = "616146177", run = "616140816",
+            jump = "616139451", fall = "616134815", swim = "616143378", swimidle = "616144772", climb = "616133594" },
+        ["超级英雄"] = { idle = "616111295", idle2 = "616113536", walk = "616122287", run = "616117076",
+            jump = "616115533", fall = "616108001", swim = "616119360", swimidle = "616120861", climb = "616104706" },
+        ["海盗"] = { idle = "750781874", walk = "750785693", run = "750783738",
+            jump = "750782230", fall = "750780242", swim = "750784579", swimidle = "750785176", climb = "750779899" },
+        ["泡泡"] = { idle = "910004836", idle2 = "910009958", walk = "910034870", run = "910025107",
+            jump = "910016857", fall = "910001910", swim = "910028158", swimidle = "910030921", climb = "909997997" },
+        ["卡通"] = { idle = "742637544", idle2 = "742638445", walk = "742640026", run = "742638842",
+            jump = "742637942", fall = "742637151", swim = "742639220", swimidle = "742639812", climb = "742636889" },
+        ["长老"] = { idle = "845397899", idle2 = "845400520", walk = "845403856", run = "845386501",
+            jump = "845398858", fall = "845396048", swim = "845401742", swimidle = "845403127", climb = "845392038" },
+        ["宇航员"] = { idle = "891621366", idle2 = "891633237", walk = "891636393", run = "891636393",
+            jump = "891627522", fall = "891617961", swim = "891639666", swimidle = "891663592", climb = "891609353" },
+    }
+
+    AnimName = "关闭"
+    AnimTracks = {}
+    AnimSaved = nil
+
+    local function stopTracks()
+        for _, t in pairs(AnimTracks) do pcall(function() t:Stop(0.15) end) end
+        AnimTracks = {}
+    end
+
+    local function setAnimateDisabled(v)
+        local ch = LocalPlayer.Character
+        local an = ch and ch:FindFirstChild("Animate")
+        if an then pcall(function() an.Disabled = v end) end
+    end
+
+    local function startPack(name)
+        local ch = LocalPlayer.Character
+        local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+        if not hum then return false, "没有角色" end
+        local pack = Packs[name]
+        if not pack then return false, "未知包" end
+
+        stopTracks()
+        for _, tr in ipairs(hum:GetPlayingAnimationTracks()) do
+            pcall(function() tr:Stop(0.1) end)
+        end
+        setAnimateDisabled(true)
+        for _, k in ipairs({ "idle", "walk", "run", "jump", "fall", "swim", "climb" }) do
+            if pack[k] then
+                local a = Instance.new("Animation")
+                a.AnimationId = "rbxassetid://" .. pack[k]
+                local ok, tr = pcall(function() return hum:LoadAnimation(a) end)
+                if ok and tr then
+                    if k == "idle" then
+                        tr.Looped = true
+                        tr.Priority = Enum.AnimationPriority.Idle
+                        tr:Play(0.2)
+                    else
+                        tr.Priority = Enum.AnimationPriority.Movement
+                        tr.Looped = (k ~= "jump" and k ~= "fall")
+                    end
+                    AnimTracks[k] = tr
+                end
+            end
+        end
+        return true
+    end
+
+    local function wantKey(hum)
+        local st = hum:GetState()
+        if st == Enum.HumanoidStateType.Jumping then return "jump" end
+        if st == Enum.HumanoidStateType.Freefall then return "fall" end
+        if st == Enum.HumanoidStateType.Climbing then return "climb" end
+        if st == Enum.HumanoidStateType.Swimming then return "swim" end
+        local sp = 0
+        if hum.RootPart then sp = hum.RootPart.AssemblyLinearVelocity.Magnitude end
+        if sp > 8 then return "run" end
+        if sp > 1.2 then return "walk" end
+        return "idle"
+    end
+
+    CurKey = "idle"
+    task.spawn(function()
+        while task.wait(0.12) do
+            if AnimName ~= "关闭" then
+                local ch = LocalPlayer.Character
+                local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+                if hum then
+                    local key = wantKey(hum)
+                    if key == CurKey then
+                        local cur = AnimTracks[key]
+                        if cur and (key == "idle" or key == "walk" or key == "run" or key == "swim" or key == "climb") and not cur.IsPlaying then
+                            pcall(function() cur:Play(0.1) end)
+                        end
+                    end
+                    if key ~= CurKey then
+                        local old = AnimTracks[CurKey]
+                        if old then pcall(function() old:Stop(0.15) end) end
+                        local new = AnimTracks[key]
+                        if new then
+                            if key == "walk" or key == "run" or key == "swim" or key == "climb" then
+                                new.Looped = true
+                            end
+                            pcall(function() new:Play(0.15) end)
+                        end
+                        CurKey = key
+                    end
+                end
+            end
+        end
+    end)
+
+    AnimOn = false
+    AnimSel = "僵尸（新版）"
+
+    local function applyAnimState()
+        if AnimOn and AnimSel and Packs[AnimSel] then
+            local ok, err = startPack(AnimSel)
+            if ok then
+                AnimName = AnimSel
+                CurKey = "idle"
+                print("[Xzh] 动画包已切换：" .. AnimSel)
+            else
+                print("[Xzh] 动画包失败：" .. tostring(err))
+            end
+        else
+            AnimName = "关闭"
+            stopTracks()
+            setAnimateDisabled(false)
+            print("[Xzh] 动画包已还原")
+        end
+    end
+
+    PlayerTab:Toggle({
+        Title = "启用动画包",
+        Desc = "关闭后恢复游戏原版动作",
+        Default = false,
+        Value = false,
+        Callback = function(state)
+            AnimOn = state
+            applyAnimState()
+        end
+    })
+
+    PlayerTab:Dropdown({
+        Title = "动画包",
+        Values = { "超级英雄", "僵尸（新版）", "僵尸（经典）", "悬浮", "忍者", "骑士", "法师", "机器人", "吸血鬼", "狼人", "玩具", "风格", "海盗", "泡泡", "卡通", "长老", "宇航员" },
+        Value = "僵尸（新版）",
+        Callback = function(v)
+            if not v then return end
+            AnimSel = v
+            if AnimOn then applyAnimState() end
+        end
+    })
+end)()
